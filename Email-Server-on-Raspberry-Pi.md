@@ -41,6 +41,8 @@ The configuration on postfix can be found at `/etc/postfix/main.cf`
 
 Edit the main.cf file by using either `vim /etc/postfix/main.cf` or `nano /etc/postfix/main.cf`
 
+change the `inet_protocols = all` to `inet_protocols = ipv4` to allowing ipv4 only.
+
 Add the following lines at the bottom of main.cf
 ```
 home_mailbox = Maildir/
@@ -107,4 +109,95 @@ Check the recipient email if the email has been sent out. Check Spam mail for th
 
 You can now send email out to external mail server!
 
-  
+ # Installing Dovecot
+Dovecot allow SASL authentication and IMAP.
+
+`apt-get install dovecot-core dovecot-imapd`
+
+Key in the commands below to create the templates files which will be created when a new user is created.
+```
+maildirmake.dovecot /etc/skel/Maildir
+maildirmake.dovecot /etc/skel/Maildir/.Drafts
+maildirmake.dovecot /etc/skel/Maildir/.Sent
+maildirmake.dovecot /etc/skel/Maildir/.Spam
+maildirmake.dovecot /etc/skel/Maildir/.Trash
+maildirmake.dovecot /etc/skel/Maildir/.Templates
+```
+Key in the commands below to copy the Maildir files to an existing user. In this case, we will do it to user: pi.
+```
+cp -r /etc/skel/Maildir /home/pi/
+chown -R pi:pi /home/pi/Maildir
+chmod -R 700 /home/pi/Maildir
+```
+
+Edit `/etc/dovecot/dovecot.conf` to allow IPv4 addresses only. 
+
+look for `listen = *, ::` and change to `listen = *`
+
+Direct Dovecot to indicate where the mailbox is located.
+open `/etc/dovecot/conf.d/10-mail.conf` and look for `mail_location = mbox:~/mail:INBOX=/var/mail/%u`. Change the line to `mail_location = maildir:~/Maildir`
+
+Add the following lines to `/etc/postfix/main.cf` to let Postfix to use Dovecot SASL authentication.
+```
+smtpd_sasl_type = dovecot
+smtpd_sasl_path = private/auth
+smtpd_sasl_auth_enable = yes
+```
+Go into `/etc/dovecot/conf.d/10-master.conf` and let Dovecot to listen for SASL authentication.
+Locate the unix listener and change to the lines below.
+```
+service auth {
+        unix_listener /var/spool/postfix/private/auth {
+                mode = 0666
+                user = postfix
+                group = postfix
+        }
+}
+```
+
+Now going into ` /etc/dovecot/conf.d/10-auth.conf` to allow plain text login. locate and change `disable_plaintext_auth = yes` to `disable_plaintext_auth = no`. locate `auth_mechanisms = plain` and change to `auth_mechanisms = plain login`
+
+Restart both postfix and dovecot once the above steps are done.
+```
+service postfix restart
+service dovecot restart
+```
+
+Now create a new user to test SASL.
+`adduser testmail`
+Use the password: test1234
+
+Now the server requires a base64 encoded version of the username and password.
+The base64 of user: testmail and password: test1234 can be found by using this command:
+`perl -MMIME::Base64 -e 'print encode_base64("\0testmail\0test1234");'`
+
+The output should be `AHRlc3RtYWlsAHRlc3QxMjM0`
+
+Now test out the new setting with SASL with `telnet localhost 25`
+```
+root@raspberry:~# telnet localhost 25
+Trying ::1...
+Trying 127.0.0.1...
+Connected to localhost.
+Escape character is '^]'.
+220 raspberry ESMTP Postfix (Debian/GNU)
+ehlo raspclouds.com
+250-raspberry
+250-PIPELINING
+250-SIZE 10240000
+250-VRFY
+250-ETRN
+250-STARTTLS
+**250-AUTH PLAIN LOGIN**
+250-ENHANCEDSTATUSCODES
+250-8BITMIME
+250-DSN
+```
+Type `AUTH PLAIN AHRlc3RtYWlsAHRlc3QxMjM0` for the authentication. `235 2.7.0 Authentication successful` will be shown once the authentication is completed.
+
+Thereafter, try to send an email out using the same methods when using telnet to send out an email.
+
+
+
+
+

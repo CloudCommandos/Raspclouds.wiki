@@ -78,4 +78,33 @@ raspclouds.com   REJECT   Get lost
 mail.raspclouds.com   REJECT   Get lost
 ```
 
+Once all the above added, restart postfix:
+`service postfix restart or /etc/init.d/postfix restart`
 
+
+# Install telnet
+Install telnet to test Postfix configuration
+`apt-get install telnet`
+
+Use the following lines to test the configuration:
+```
+root@raspberry:/etc/postfix# telnet localhost 25
+Trying ::1...
+Connected to localhost.
+Escape character is '^]'.
+220 raspberry ESMTP Postfix (Debian/GNU)
+```
+Telnet will output as shown above.
+Steps to use telnet
+1. `ehlo raspclouds.com` to let the server know who you are.
+2. `mail from: pi` this indicates who is sending the email
+3. `rcpt to: recipient@domain.com` this indicates who are you sending to
+4. `data` to initialise your email content
+5. End the content with a empty line with `.` to end the email content
+6. type `quit` to exit
+
+Check the recipient email if the email has been sent out. Check Spam mail for the email.
+
+You can now send email out to external mail server!
+
+  

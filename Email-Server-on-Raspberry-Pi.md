@@ -70,6 +70,12 @@ smtpd_helo_restrictions =
 The following line are added to block anyone claiming to be your domain name:
 `check_helo_access hash:/etc/postfix/helo_access`
 
-
+Create a file for the rules to block anyone claiming to be your domain:
+`nano /etc/postfix/helo_access`
+Add the following lines in the files:
+```
+raspclouds.com   REJECT   Get lost
+mail.raspclouds.com   REJECT   Get lost
+```
 
 

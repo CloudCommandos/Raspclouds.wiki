@@ -10,7 +10,7 @@ The configuration for the network can be done in the following file.
 
 `/etc/network/interface`
 
-Inside the file, interface, add the following lines.
+Inside the file, interface, add the following lines. eth0 is the local connection and wlan0 is the wireless connection.
 ```
 auto eth0
 iface eth0 inet static
@@ -35,6 +35,41 @@ Check the repository list, `/etc/apt/sources.list.d/raspi.list`, if the link is 
 Postfix is an application for sending and receiving of email using Simple Mail Transfer Protocol (SMTP).
 To install Postfix, use the following command:
 `apt-get install postfix`
-On the first prompt, select "Internet Sites" and key in your own domain.
+On the first prompt, select "Internet Site" and key in your own domain.
 
 The configuration on postfix can be found at `/etc/postfix/main.cf`
+
+Edit the main.cf file by using either `vim /etc/postfix/main.cf` or `nano /etc/postfix/main.cf`
+
+Add the following lines at the bottom of main.cf
+```
+home_mailbox = Maildir/
+mailbox_command =
+```
+This will set the Maildir as the configuration of the mailbox. Maildir create one file for each email.
+
+The following lines are added to restrict who are allowed to send emails to external mail server:
+```
+smtpd_recipient_restrictions =
+        permit_sasl_authenticated, #permit user that has SASL authenticated to send email to any destination
+        permit_mynetworks, #allow user to send email if user has connected to IP address defined within mynetwork
+        reject_unauth_destination #reject email if none of the above conditions have met
+```
+
+The following lines are added to restrict incoming spam mails to the mail server:
+```
+smtpd_helo_required = yes
+smtpd_helo_restrictions =
+        permit_mynetworks,
+        permit_sasl_authenticated,
+        reject_invalid_helo_hostname,
+        reject_non_fqdn_helo_hostname,
+        reject_unknown_helo_hostname
+```
+
+The following line are added to block anyone claiming to be your domain name:
+`check_helo_access hash:/etc/postfix/helo_access`
+
+
+
+

@@ -39,6 +39,7 @@ There's a few configuration on your domain.
 Go to your DNS Management for the following settings.
 Set Type 'A', Host '@', Points to 'YOURPUBLICIP'. This is to set your domain to your public ip. 
 Note: Most ISP public ip address is dynamic. Thus, you would need to set public ip address on your domain when the public ip address changes.
+
 Create a Type 'MX', Host '@', Points to '@', Priority '10'. This is to set up a mail exchange on your domain.
 Optional: Use dnsutils to check on the domain setting. `apt-get install dnsutils`.
 Use command `dig yourdomain.com` to check your domain ip address etc and `dig yourdomain.com mx` to check the mail exchange on your domain.

@@ -5,7 +5,7 @@ Most of the information are reference from https://samhobbs.co.uk
 # Configuring Raspberry Pi
 Flash the Raspberry Pi with the latest Raspbian version. Raspbian Stretch (Release data: 2018-06-27).
 
-## Configure the network for Ethernet and Wireless Connection.
+## Configure the network for Ethernet and Wireless Connection.=
 Use `rasp-config` to set up keyboard and wifi country.
 
 The configuration for the network can be done in the following file:
@@ -331,7 +331,7 @@ The following prompt below will be shown after you clicked 'Done'
 
 Check 'I understand the risk' and click 'Done'.
 
-The picture below will be shown after you clicked 'Done'. Click 'Manual Configure'
+The picture below will be shown. Click 'Manual Configure'
 
 ![](https://github.com/CloudCommandos/Raspclouds/blob/Thunderbird-Setting/Pictures/Capture4.PNG?raw=true)
 
@@ -347,9 +347,101 @@ When there's a prompt on 'Add Security Exception' for yourdomain.com:993 and you
 
 ![](https://github.com/CloudCommandos/Raspclouds/blob/Thunderbird-Setting/Pictures/Capture7.PNG?raw=true)
 
+Once the configuration above are done correctly, if you are adding additional user from your Raspberry Pi mail server, when you click on the 'Re-test' during 'Set up an Existing Email Account', there should not be any error. The 'Add Security Exception' prompt should not occur again.
+
 On the left panel of Thunderbird, you should see your email address added to Thunderbird now.
 
 ![](https://github.com/CloudCommandos/Raspclouds/blob/Thunderbird-Setting/Pictures/Capture8.PNG?raw=true)
 
 Your Thunderbird mail client is ready to send and receive emails. Try it!
 
+
+# Set Up Web Mail Server
+
+## Setting up Nginx 
+To set up a web mail server, we need to set up a web server such as apache or nginx. In this configuration, nginx will be used. To install both ngnix and php which needs to be used, `apt-get install nginx php7.0 php7.0-fpm`.
+
+Once the installation is completed, open a browser and type in your ip address. The picture below will be shown and your webserver is now ready. To edit the html file, its located at `/var/www/html`. The default html from nginx which is see below are named as `index.nginx-debian.html`
+
+![](https://www.upcloud.com/support/wp-content/uploads/2016/02/nginx-welcome-page.png)
+
+To link your domain to nginx, `nano /etc/nginx/sites-enabled/default` and follow the commands below.
+```
+ server {
+
+ listen 80;
+
+ root /var/www/html/;
+
+ index index.php index.html index.htm;
+
+ server_name yourdomain.com;
+
+ location / { try_files $uri $uri/ =404; }
+
+   location ~ \.php$ {
+        try_files $uri /index.php =404;
+        fastcgi_split_path_info ^(.+\.php)(/.+)$;
+        fastcgi_pass unix:/var/run/php/php7.0-fpm.sock;
+        fastcgi_index index.php;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        include fastcgi_params;
+    }
+}
+```
+## Setting up Roundcube Mail
+Roundcube Web Mail will be used for this configuration. Firstly, download the roundcube mail from https://roundcube.net/download/ 
+
+or download using command on the Raspberry Pi by using `wget https://github.com/roundcube/roundcubemail/releases/download/1.3.7/roundcubemail-1.3.7-complete.tar.gz`. move the zip file to `/var/www/html`.
+
+`apt-get install roundcube` to install the packages on the Raspberry Pi too. There will be a prompt to key in password for mysql during the installation, password 'test1234' is used for this configuration. 
+
+Decompress the file by using `tar xzpvf roundcubemail-1.3.7-complete.tar.gz`. After decompressing, move all the files from the folder `roundcubemail-1.3.7` to `/var/www/html` by using `mv roundcubemail-1.3.7/* /var/www/html/`.
+
+### Setting up mysql
+Database is required for the web server and this can be done with mysql.
+`apt-get install mysql-server`
+Prompt to set your root password will occurred during the installing of mysql if your root password is not set.
+
+Once the installation is done, type `mysql -u root -p` on your terminal. Key in your root password. Thereafter follow the steps below to configure a database for Roundcube Mail
+```
+root@raspberry:/var/www/html# mysql -u root -p
+Enter password: 
+Welcome to the MariaDB monitor.  Commands end with ; or \g.
+Your MariaDB connection id is 3
+Server version: 10.1.23-MariaDB-9+deb9u1 Raspbian 9.0
+
+Copyright (c) 2000, 2017, Oracle, MariaDB Corporation Ab and others.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+MariaDB [(none)]> CREATE DATABASE roundcubemail;
+Query OK, 1 row affected (0.00 sec)
+
+MariaDB [(none)]> GRANT ALL PRIVILEGES ON roundcubemail.* TO roundcube@localhost IDENTIFIED BY 'test1234';
+Query OK, 0 rows affected (0.01 sec)
+
+MariaDB [(none)]> FLUSH PRIVILEGES;
+Query OK, 0 rows affected (0.01 sec)
+
+MariaDB [(none)]> quit
+Bye
+```
+ mysql for roundcube mail is now set up.
+
+## Continue with Roundcube Mail Configuration
+Open a browser and type `yourdomain.com/installer`. If nginx, php and roundcube are all installed and set up correctly, you should see the picture as shown below. Scroll down and Click 'Next'.
+
+![](https://github.com/CloudCommandos/Raspclouds/blob/Thunderbird-Setting/Pictures/Capture9.PNG?raw=true)
+
+Upon the next page, there's 3 category to edit, mysql, IMAP and SMTP. The configurations are shown below. 
+For mysql, input the database password which was created during the roundcube installation and during mysql set up as 'IDENTIFIED BY 'databasepassword''
+For IMAP setting, change the port to 993 and add ssl:// infront of your own domain.
+For SMTP setting, change the port to 465 and add ssl:// infront of your own domain.
+
+![](https://github.com/CloudCommandos/Raspclouds/blob/Thunderbird-Setting/Pictures/Capture11.PNG?raw=true)
+![](https://github.com/CloudCommandos/Raspclouds/blob/Thunderbird-Setting/Pictures/Capture10.PNG?raw=true).
+![](https://github.com/CloudCommandos/Raspclouds/blob/Thunderbird-Setting/Pictures/Capture12.PNG?raw=true)
+
+Once done, scroll down and click 'UPDATE CONFIG'. A config file will be generated. Copy the configure lines or download the config.inc.php file. Put/create the config.inc.php file into /var/www/html/mail/config
+
+chown -R www-data:mail logs chown -R www-data:mail temp

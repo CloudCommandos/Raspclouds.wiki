@@ -212,10 +212,9 @@ Thereafter, try to send an email out using the same methods when using telnet to
 Configure postfix to allow Port: 465 (SMTPS)
 In `/etc/postfix/master.cf` edit/uncomment the following lines:
 ```
-smtps     inet  n       -       -       -       -       smtpd
+smtps     inet  n       -       y       -       -       smtpd
   -o syslog_name=postfix/smtps
   -o smtpd_tls_wrappermode=yes
-  -o smtpd_recipient_restrictions=permit_sasl_authenticated,reject
 ```
 Run `/etc/init.d/postfix restart` to restart postfix service. Postfix is now configured with SMTPS
 
@@ -365,7 +364,7 @@ Once the installation is completed, open a browser and type in your ip address. 
 
 ![](https://www.upcloud.com/support/wp-content/uploads/2016/02/nginx-welcome-page.png)
 
-To link your domain to nginx, `nano /etc/nginx/sites-enabled/default` and follow the commands below.
+To link your domain to nginx, `nano /etc/nginx/sites-enabled/default` and follow the commands below:
 ```
  server {
 
@@ -389,6 +388,7 @@ To link your domain to nginx, `nano /etc/nginx/sites-enabled/default` and follow
     }
 }
 ```
+Run `/etc/init.d/nginx restart` to restart nginx service.
 ## Setting up Roundcube Mail
 Roundcube Web Mail will be used for this configuration. Firstly, download the roundcube mail from https://roundcube.net/download/ 
 
@@ -442,6 +442,67 @@ For SMTP setting, change the port to 465 and add ssl:// infront of your own doma
 ![](https://github.com/CloudCommandos/Raspclouds/blob/Thunderbird-Setting/Pictures/Capture10.PNG?raw=true).
 ![](https://github.com/CloudCommandos/Raspclouds/blob/Thunderbird-Setting/Pictures/Capture12.PNG?raw=true)
 
-Once done, scroll down and click 'UPDATE CONFIG'. A config file will be generated. Copy the configure lines or download the config.inc.php file. Put/create the config.inc.php file into /var/www/html/mail/config
+Once done, scroll down and click 'UPDATE CONFIG'. A config file will be generated. Copy the configure lines or download the `config.inc.php` file. Put/create the `config.inc.php` file into `/var/www/html/mail/config`.
 
-chown -R www-data:mail logs chown -R www-data:mail temp
+![](https://github.com/CloudCommandos/Raspclouds/blob/Thunderbird-Setting/Pictures/Capture13.PNG?raw=true)
+
+Once `config.inc.php` is inside `/var/www/html/mail`, click 'Continue' and the picture below shows the next page.
+
+![](https://github.com/CloudCommandos/Raspclouds/blob/Thunderbird-Setting/Pictures/Capture14.PNG?raw=true)
+
+First, let use resolve the issue on the folder that needs to be writeable. `cd /var/www/html/mail` and locate logs and temp folders. Enter the following commands to change the ownership of the 2 folders 
+```
+chown -R www-data:mail logs 
+chown -R www-data:mail temp
+```
+Refer the page and the status will now change to OK! Next click 'initialise Database' and once done, it should show OK for all the status.
+![](https://github.com/CloudCommandos/Raspclouds/blob/Thunderbird-Setting/Pictures/Capture15.PNG?raw=true)
+Optional: Use the webpage to check the SMTP and IMAP setting.
+
+Now enter the link yourdomain.com/mail and you should be seeing the RoundCube Mail interface as shown belown.
+
+![](https://github.com/CloudCommandos/Raspclouds/blob/Thunderbird-Setting/Pictures/Capture16.PNG?raw=true)
+
+Try to login with a user in your Raspberry Pi. Username: youruseraccount Password: youruserpassword. 
+There probably be a error stating 'connection to storage server failed'. Check the `/var/logs/mail.log` for the details of the error.
+Error stated: `...TLS handshaking: SSL_accept() failed: error:14094418:SSL routines:ssl3_read_bytes:tlsv1 alert unknown ca: SSL alert number 48...`
+
+This can be resolved by editing the `/var/www/html/mail/config/defaults.inc.php'
+Editing and comment out the following:
+```
+...
+$config['imap_conn_options'] = array(
+      'ssl'         => array(
+      'verify_peer'  => false,
+      'verify_peer_name' => false,
+   ),
+ );
+// Note: These can be also specified as an array of options indexed by hostname
+#config['imap_conn_options'] = null;
+...
+$config['smtp_conn_options'] = array(
+     'ssl'         => array(
+     'verify_peer'  => false,
+     'verify_peer_name' => false, 
+   ),
+ );
+// Note: These can be also specified as an array of options indexed by hostname
+#$config['smtp_conn_options'] = null;
+```
+You can now logon to the Roundcube Web Mail!
+
+However, there's an error when you try to send the email out. Check the `mail.log` again for the error.
+3 different issues might occur at this stage, which is 'Recipient address rejected', 'Client host rejected' and 'Relay access denied'.
+This can be resolved by editing `/etc/postfix/master.cf`
+Edit/uncomment the following lines:
+```
+...
+submission inet n       -       n       -       -       smtpd
+...
+```
+
+Run `/etc/init.d/postfix restart` to restart the postfix server. Try to send email from Roundcube mail and the mail can be successfully send out!
+
+The Thunderbird mail client and Roundcube Web Mail Client are now ready!
+
+Take away from this configuration: Always check the mail.log to identify the detaials on the issue. Always restart the service when editing are done on the configuration files.

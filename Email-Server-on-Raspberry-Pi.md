@@ -1,5 +1,7 @@
 Journey to set-up Email Server on Raspberry Pi.
 
+Most of the information are reference from https://samhobbs.co.uk 
+
 # Configuring Raspberry Pi
 Flash the Raspberry Pi with the latest Raspbian version. Raspbian Stretch (Release data: 2018-06-27).
 
@@ -30,6 +32,14 @@ To update the Raspberry Pi, use `apt-get update` and thereafter `apt-get upgrade
 
 If there is any error message during `apt-get update`, such as `E: Failed to fetch http://103.1.138.146... Hash Sum mismatch`. This error might be caused by the ISP, M1.
 Check the repository list, `/etc/apt/sources.list.d/raspi.list`, if the link is "http://..." change to "http**s**://"..
+
+# Setting Up Your Own Domain
+Firstly, you need to purchase a domain for your own mail server. You can get it at godaddy.com
+There's a few configuration on your domain.
+Go to your DNS Management for the following settings.
+Set Type 'A', Host '@', Points to 'YOURPUBLICIP'. This is to set your domain to your public ip. 
+Note: Most ISP public ip address is dynamic. Thus, you would need to set public ip address on your domain when the public ip address changes.
+Create a Type 'MX', Host '@', Points to '@', Priority '10'. This is to set up a mail exchange on your domain.
 
 # Setting up Postfix
 Postfix is an application for sending and receiving of email using Simple Mail Transfer Protocol (SMTP).
@@ -144,7 +154,7 @@ smtpd_sasl_path = private/auth
 smtpd_sasl_auth_enable = yes
 ```
 Go into `/etc/dovecot/conf.d/10-master.conf` and let Dovecot to listen for SASL authentication.
-Locate the unix listener and change to the lines below.
+Locate the unix listener /var/spool/postfix/private/auth and change to the lines below.
 ```
 service auth {
         unix_listener /var/spool/postfix/private/auth {
@@ -197,9 +207,115 @@ Type `AUTH PLAIN AHRlc3RtYWlsAHRlc3QxMjM0` for the authentication. `235 2.7.0 Au
 
 Thereafter, try to send an email out using the same methods when using telnet to send out an email.
 
+## Configurin SMTPS on Postfix
+
+Configure postfix to allow Port: 465 (SMTPS)
+In `/etc/postfix/master.cf` edit/uncomment the following lines:
+```
+smtps     inet  n       -       -       -       -       smtpd
+  -o syslog_name=postfix/smtps
+  -o smtpd_tls_wrappermode=yes
+  -o smtpd_recipient_restrictions=permit_sasl_authenticated,reject
+```
+Run `/etc/init.d/postfix restart` to restart postfix service. Postfix is now configured with SMTPS
+
+# Testing IMAP 
+
+There are 2 common protocols used for fetching emails, POP & IMAP. In this configuration, IMAP will be used.
+Use telnet to test the IMAP `telnet localhost 143`
+
+```
+root@raspberrypi:/etc/postfix# telnet localhost 143
+Trying ::1...
+Trying 127.0.0.1...
+Connected to localhost.
+Escape character is '^]'.
+* OK [CAPABILITY IMAP4rev1 LITERAL+ SASL-IR LOGIN-REFERRALS ID ENABLE IDLE AUTH=PLAIN AUTH=LOGIN] Dovecot ready.
+```
+Type `a login "testmail" "test1234"`
+```
+a OK [CAPABILITY IMAP4rev1 LITERAL+ SASL-IR LOGIN-REFERRALS ID ENABLE IDLE SORT SORT=DISPLAY THREAD=REFERENCES THREAD=REFS THREAD=ORDEREDSUBJECT MULTIAPPEND URL-PARTIAL CATENATE UNSELECT CHILDREN NAMESPACE UIDPLUS LIST-EXTENDED I18NLEVEL=1 CONDSTORE QRESYNC ESEARCH ESORT SEARCHRES WITHIN CONTEXT=SEARCH LIST-STATUS BINARY MOVE SPECIAL-USE] Logged in
+```
+Type `b select inbox`
+```
+* FLAGS (\Answered \Flagged \Deleted \Seen \Draft)
+* OK [PERMANENTFLAGS (\Answered \Flagged \Deleted \Seen \Draft \*)] Flags permitted.
+* 0 EXISTS
+* 0 RECENT
+* OK [UIDVALIDITY 1537680538] UIDs valid
+* OK [UIDNEXT 1] Predicted next UID
+b OK [READ-WRITE] Select completed (0.000 + 0.000 secs).
+```
+To quit, type `c logout`
+```
+* BYE Logging out
+c OK Logout completed (0.000 + 0.000 secs).
+Connection closed by foreign host.
+```
+IMAP is working.
 
 
+## Configuratin IMAPS
+We need to enable IMAPS (IMAP SSL/TLS), Port: 993 
+Edit `/etc/dovecot/conf.f/10-master.conf`
+```
+service imap-login {
+  inet_listener imap {
+    port = 143
+  } 
+  inet_listener imaps {
+    port = 993
+    ssl = yes
+  }
+}
+```
 
+Next, edit `/etc/dovecot/conf.d/10-ssl.conf`. Before editing `10-ssl.conf`, generate a self-signed certificate and thereafter input the directory into the `10-ssl.conf` file.
 
+To generate a self-signed certificate, go to `/usr/share/dovecot`. Run the script `./mkcert.sh`.
+The script will start and show something as followed:
+```
+Generating a 2048 bit RSA private key
+...
+writing new private key to '/etc/dovecot/private/dovecot.pem'
+```
+Your self-signed certificate is now generated.
+
+Go to `/etc/dovecot/conf.d/10-ssl.conf` and edit/uncomment the following:
+```
+ssl=yes
+...
+ssl_cert = </etc/dovecot/dovecot.pem
+ssl_key = </etc/dovecot/private/dovecot.pem
+...
+ssl_protocols = !SSLv3
+```
+Run `/etc/init.d/dovecot restart` to restart the dovecot service.
+
+Use this command to test out your IMAPS configuration.
+`openssl s_client -connect localhost:993 -quiet`
+
+```
+root@raspberry:/etc/dovecot/conf.d# openssl s_client -connect localhost:993 -quiet
+depth=0 O = Dovecot mail server, OU = @commonName@, CN = @commonName@, emailAddress = @emailAddress@
+verify error:num=18:self signed certificate
+verify return:1
+depth=0 O = Dovecot mail server, OU = @commonName@, CN = @commonName@, emailAddress = @emailAddress@
+verify return:1
+* OK [CAPABILITY IMAP4rev1 LITERAL+ SASL-IR LOGIN-REFERRALS ID ENABLE IDLE AUTH=PLAIN AUTH=LOGIN] Dovecot ready.
+```
+If the configuration is done correctly, you should have the output as shown above. SSL/TLS is working on Port: 993.
+
+# Port Forward on your Router
+You will need to do port forward on your router to route the ports to Raspberry Pi ip address.
+Port forward these following ports:
+1. SMTP Port: 25
+2. SMTPS Port: 465
+3. IMAPS Port: 993
+3. HTTP Port: 80 (Required for webserver)
+Set the Protocols as Both for all the above ports.
+
+# Setting up Thunderbird
+Thunderbird will be used as the mail client to connect with the mail server.
 
 

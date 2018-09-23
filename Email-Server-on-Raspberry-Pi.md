@@ -1,6 +1,6 @@
 Journey to set-up Email Server on Raspberry Pi.
 
-Most of the information are reference from https://samhobbs.co.uk 
+Most of the information is reference from https://samhobbs.co.uk 
 
 # Configuring Raspberry Pi
 Flash the Raspberry Pi with the latest Raspbian version. Raspbian Stretch (Release data: 2018-06-27).
@@ -40,6 +40,8 @@ Go to your DNS Management for the following settings.
 Set Type 'A', Host '@', Points to 'YOURPUBLICIP'. This is to set your domain to your public ip. 
 Note: Most ISP public ip address is dynamic. Thus, you would need to set public ip address on your domain when the public ip address changes.
 Create a Type 'MX', Host '@', Points to '@', Priority '10'. This is to set up a mail exchange on your domain.
+Optional: Use dnsutils to check on the domain setting. `apt-get install dnsutils`.
+Use command `dig yourdomain.com` to check your domain ip address etc and `dig yourdomain.com mx` to check the mail exchange on your domain.
 
 # Setting up Postfix
 Postfix is an application for sending and receiving of email using Simple Mail Transfer Protocol (SMTP).

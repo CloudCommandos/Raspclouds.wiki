@@ -6,11 +6,11 @@ Flash the Raspberry Pi with the latest Raspbian version. Raspbian Stretch (Relea
 ## Configure the network for Ethernet and Wireless Connection.
 Use `rasp-config` to set up keyboard and wifi country.
 
-The configuration for the network can be done in the following file.
+The configuration for the network can be done in the following file:
 
 `/etc/network/interface`
 
-Inside the file, interface, add the following lines. eth0 is the local connection and wlan0 is the wireless connection.
+Inside the file, interface, add the following lines. eth0 is the local connection and wlan0 is the wireless connection:
 ```
 auto eth0
 iface eth0 inet static
@@ -43,7 +43,7 @@ Edit the main.cf file by using either `vim /etc/postfix/main.cf` or `nano /etc/p
 
 change the `inet_protocols = all` to `inet_protocols = ipv4` to allowing ipv4 only.
 
-Add the following lines at the bottom of main.cf
+Add the following lines at the bottom of main.cf:
 ```
 home_mailbox = Maildir/
 mailbox_command =
@@ -97,7 +97,7 @@ Escape character is '^]'.
 220 raspberry ESMTP Postfix (Debian/GNU)
 ```
 Telnet will output as shown above.
-Steps to use telnet
+Steps to use telnet:
 1. `ehlo raspclouds.com` to let the server know who you are.
 2. `mail from: pi` this indicates who is sending the email
 3. `rcpt to: recipient@domain.com` this indicates who are you sending to
@@ -114,7 +114,7 @@ Dovecot allow SASL authentication and IMAP.
 
 `apt-get install dovecot-core dovecot-imapd`
 
-Key in the commands below to create the templates files which will be created when a new user is created.
+Key in the commands below to create the templates files which will be created when a new user is created:
 ```
 maildirmake.dovecot /etc/skel/Maildir
 maildirmake.dovecot /etc/skel/Maildir/.Drafts
@@ -123,7 +123,7 @@ maildirmake.dovecot /etc/skel/Maildir/.Spam
 maildirmake.dovecot /etc/skel/Maildir/.Trash
 maildirmake.dovecot /etc/skel/Maildir/.Templates
 ```
-Key in the commands below to copy the Maildir files to an existing user. In this case, we will do it to user: pi.
+Key in the commands below to copy the Maildir files to an existing user. In this case, we will do it to user: pi:
 ```
 cp -r /etc/skel/Maildir /home/pi/
 chown -R pi:pi /home/pi/Maildir
@@ -196,6 +196,8 @@ ehlo raspclouds.com
 Type `AUTH PLAIN AHRlc3RtYWlsAHRlc3QxMjM0` for the authentication. `235 2.7.0 Authentication successful` will be shown once the authentication is completed.
 
 Thereafter, try to send an email out using the same methods when using telnet to send out an email.
+
+
 
 
 

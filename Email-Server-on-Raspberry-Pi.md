@@ -505,4 +505,4 @@ Run `/etc/init.d/postfix restart` to restart the postfix server. Try to send ema
 
 The Thunderbird mail client and Roundcube Web Mail Client are now ready!
 
-Take away from this configuration: Always check the mail.log to identify the detaials on the issue. Always restart the service when editing are done on the configuration files.
+Take away from this configuration: Always check the mail.log to identify the details on the issue. Always restart the service after editing the configuration files.

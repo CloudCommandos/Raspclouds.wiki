@@ -317,5 +317,39 @@ Set the Protocols as Both for all the above ports.
 
 # Setting up Thunderbird
 Thunderbird will be used as the mail client to connect with the mail server.
+Install Thunderbird and during the first launch, Thunderbird will prompt you to add an existing email.
 
+![](https://github.com/CloudCommandos/Raspclouds/blob/Thunderbird-Setting/Pictures/Capture2.PNG?raw=true)
+
+Key in the email address, user@yourdomain.com. Use the domain which you bought and used during the postfix configuration. 
+The password is the same as what you used to login in your Raspberry Pi.
+After that, Click 'Done'.
+
+The following prompt below will be shown after you clicked 'Done'
+
+![](https://github.com/CloudCommandos/Raspclouds/blob/Thunderbird-Setting/Pictures/Capture3.PNG?raw=true)
+
+Check 'I understand the risk' and click 'Done'.
+
+The picture below will be shown after you clicked 'Done'. Click 'Manual Configure'
+
+![](https://github.com/CloudCommandos/Raspclouds/blob/Thunderbird-Setting/Pictures/Capture4.PNG?raw=true)
+
+The following prompt will be shown as below.
+
+![](https://github.com/CloudCommandos/Raspclouds/blob/Thunderbird-Setting/Pictures/Capture.PNG?raw=true)
+
+Following the configuration as shown in the picture above to set up the SSL/TLS ports etc. Click 'Done' once the configuration is done. 
+
+When there's a prompt on 'Add Security Exception' for yourdomain.com:993 and yourdomain:465, Click 'Confirm Secruity Exception'. The example of the prompts are shown below.
+
+![](https://github.com/CloudCommandos/Raspclouds/blob/Thunderbird-Setting/Pictures/Capture6.PNG?raw=true)
+
+![](https://github.com/CloudCommandos/Raspclouds/blob/Thunderbird-Setting/Pictures/Capture7.PNG?raw=true)
+
+On the left panel of Thunderbird, you should see your email address added to Thunderbird now.
+
+![](https://github.com/CloudCommandos/Raspclouds/blob/Thunderbird-Setting/Pictures/Capture8.PNG?raw=true)
+
+Your Thunderbird mail client is ready to send and receive emails. Try it!
 

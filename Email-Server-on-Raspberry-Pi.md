@@ -315,6 +315,7 @@ Port forward these following ports:
 2. SMTPS Port: 465
 3. IMAPS Port: 993
 3. HTTP Port: 80 (Required for webserver)
+
 Set the Protocols as Both for all the above ports.
 
 # Setting up Thunderbird

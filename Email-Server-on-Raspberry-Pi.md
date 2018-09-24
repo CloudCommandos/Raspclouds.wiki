@@ -5,7 +5,7 @@ Most of the information is reference from https://samhobbs.co.uk
 # Configuring Raspberry Pi
 Flash the Raspberry Pi with the latest Raspbian version. Raspbian Stretch (Release data: 2018-06-27).
 
-## Configure the network for Ethernet and Wireless Connection.=
+## Configure the network for Ethernet and Wireless Connection
 Use `rasp-config` to set up keyboard and wifi country.
 
 The configuration for the network can be done in the following file:

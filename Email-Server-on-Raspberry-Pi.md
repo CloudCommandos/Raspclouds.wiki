@@ -82,17 +82,6 @@ smtpd_helo_restrictions =
         reject_unknown_helo_hostname
 ```
 
-The following line are added to block anyone claiming to be your domain name:
-`check_helo_access hash:/etc/postfix/helo_access`
-
-Create a file for the rules to block anyone claiming to be your domain:
-`nano /etc/postfix/helo_access`
-Add the following lines in the files:
-```
-raspclouds.com   REJECT   Get lost
-mail.raspclouds.com   REJECT   Get lost
-```
-
 Once all the above added, restart postfix:
 `service postfix restart or /etc/init.d/postfix restart`
 

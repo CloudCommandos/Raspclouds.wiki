@@ -14,16 +14,16 @@ The configuration for the network can be done in the following file:
 
 Inside the file, interface, add the following lines. eth0 is the local connection and wlan0 is the wireless connection:
 ```
-auto eth0
-iface eth0 inet static
-      address 192.168.1.50
-      netmask 255.255.255.0
-
 auto wlan0
 allow-hotplug wlan0
 iface wlan0 inet dhcp
       wpa-ssid "yourSSID"
       wpa-psk "yourWIFIpassword"
+
+auto eth0
+iface eth0 inet static
+      address 192.168.1.50
+      netmask 255.255.255.0
 ```
 Once the configuration for the network is done, do a reboot. Use `ifconfig` to check if a ip address is assigned to wlan0.
 

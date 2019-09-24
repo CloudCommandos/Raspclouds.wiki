@@ -422,7 +422,7 @@ Bye
  mysql for roundcube mail is now set up.
 
 ## Continue with Roundcube Mail Configuration
-Open a browser and type `yourdomain.com/mail/installer`. If nginx, php and roundcube are all installed and set up correctly, you should see the picture as shown below. Scroll down and Click 'Next'.
+Open a browser and type `yourdomain.com/installer`. If nginx, php and roundcube are all installed and set up correctly, you should see the picture as shown below. Scroll down and Click 'Next'.
 
 ![](https://github.com/CloudCommandos/Raspclouds/blob/Thunderbird-Setting/Pictures/Capture9.PNG?raw=true)
 
